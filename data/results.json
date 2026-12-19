@@ -1,6 +1,6 @@
 {
   "schema": "triposr-showcase/1",
-  "generated_at": "2026-12-19T17:45:57Z",
+  "generated_at": "2026-12-19T19:21:51Z",
   "method": {
     "name": "TripoSR",
     "tagline": "Fast feedforward single-image 3D reconstruction (Tripo AI + Stability AI, 2024)",
@@ -15,6 +15,7 @@
     "weights_sha256": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee",
     "image_tokenizer": "DINO ViT-B/16 (facebook/dino-vitb16) loaded as a transformers ViTModel, as configured in the shipped weights/config.yaml \u2014 DINO v1, not DINOv2",
     "preprocessing": "Existing SAM2 mask (255 = object, same pixels as frame) \u2192 soft composite over neutral gray (0.5) \u2192 bbox crop \u2192 square pad \u2192 foreground scaled to 85% of the square (identical maths to tsr.utils.resize_foreground) \u2192 TripoSR ImagePreprocessor resizes to 512\u00d7512. rembg is never run.",
+    "extended_scenes_note": "Round 3 extends the showcase from 6 to 12 thesis datasets with the identical CPU pipeline, weights and export settings. New mask locations: templeSparse images (scenes/templeSparse/images) pair with masks from scenes/templeSparseRing/masks; dinoSparse images pair with scenes/dinoSparseRing/masks; ignatius images (scenes/ignatius/images, 1920\u00d71080 JPG) pair with masks from iter2_coverage/masks. Baselines for the sparse scenes and ignatius are the templeSparseRing, dinoSparseRing and iter2_coverage reconstructions. The six new-scene inference runs overlapped with baseline builds and preview screenshots on the same 4-core CPU, so their model-init / forward / mesh timings are slower than the idle-machine round-1 runs; wall and in-process numbers are both measured, not estimated.",
     "inference": "TSR.from_pretrained(local weights) \u2192 model([image], device='cpu') \u2192 extract_mesh(..., has_vertex_color=True, resolution=256). Per-vertex colours (TripoSR default), no texture baking.",
     "web_export": "Raw vertex-coloured mesh \u2192 quadric decimation to \u2264 60,000 faces (fast_simplification, only when larger) \u2192 display rotation +90\u00b0 about Z (the raw TripoSR vertex frame puts the input image's up direction along +X; the rotation makes the object upright in glTF Y-up with orbit 0\u00b0 = input view, verified on the bust) \u2192 sRGB\u2192linear vertex colours (COLOR_0) \u2192 smooth normals \u2192 matte non-metallic material \u2192 plain GLB (no texture, no extensions).",
     "hardware": {
@@ -73,6 +74,7 @@
       "input_note": "First frame (templeR0001.png), as specified in the brief. The 4:3 frame shows the structure sideways; it is padded to a square, not rotated.",
       "showcase_note": "The horizontal colonnade silhouette with two stacked openings comes through, but as a shallow slab: the 3D ring depth of the multi-view baseline is flattened (raw mesh \u2248 0.17 units thick against \u2248 1.04 units wide). The surface is soft and lumpy, the palette is paler and less saturated than the sandstone baseline, and the view from the opposite side is almost a mirror copy of the front \u2014 the model never saw the other side.",
       "camera_orbit": "0deg 75deg 105%",
+      "baseline_orbit": "0deg 75deg 105%",
       "run": {
         "name": "templeRing",
         "input_image": "inputs/templeRing.png",
@@ -247,6 +249,7 @@
       "input_note": "Frame 21.jpg \u2014 the cleanest upright, near-frontal frame. Frame 0 (the first file) shows the back of the head and was rejected for that reason.",
       "showcase_note": "The face, neck and polo-shirt shoulders read clearly and are upright at the right proportions. The raw mesh has 13 connected components: the main shell holds 94.9% of the faces, plus a 6,572-face secondary shell and small floating fragments. Colour is the weak point: hair comes out pale grey/blue-white instead of dark, the back of the head is a skin-toned patch, and facial features are blurred, whereas the baseline keeps dark hair and sharper features. The source is a 1504\u00d72256 portrait frame, so the face crop itself is detailed.",
       "camera_orbit": "0deg 75deg 105%",
+      "baseline_orbit": "0deg 75deg 105%",
       "run": {
         "name": "bust",
         "input_image": "inputs/bust.png",
@@ -428,6 +431,7 @@
       "input_note": "First frame (IMG_20230210_154338\u2026jpg). The figurine occupies ~9% of the frame; the SAM2 mask crop upscales it to the 512\u00b2 network input.",
       "showcase_note": "Recognizable only as a seated mass on a base: crown, head, trunk and arms are fused into blobby lumps and the painted colours smear into cream/orange/pink patches. The source figurine occupied about 9% of a 2176\u00d74608 photo (mask bbox 928\u00d71304 px), which is resampled to the 512\u00b2 network input, and the single front view gives the model nothing to resolve depth. The raw mesh has 14 components (main shell 99.8% of faces). The baseline shows the painted detail clearly. Site camera starts at 180\u00b0 because the coloured front side of the mesh faces \u2212Z.",
       "camera_orbit": "180deg 75deg 105%",
+      "baseline_orbit": "0deg 75deg 105%",
       "run": {
         "name": "ganesha",
         "input_image": "inputs/ganesha.png",
@@ -609,6 +613,7 @@
       "input_note": "First frame (000.png), full specimen in view.",
       "showcase_note": "Mantle and a cluster of upward arms are recognizable, with pale grey-brown colour and faint pink banding on the arms. Individual arms are fused and thickened by the 256\u00b3 grid; the raw mesh is not watertight (Euler characteristic \u22121, 8 components, main shell 99.6% of faces). The baseline has thinner, darker, textured skin and lies in a different pose in its own frame.",
       "camera_orbit": "0deg 75deg 105%",
+      "baseline_orbit": "0deg 75deg 105%",
       "run": {
         "name": "fine_octopus",
         "input_image": "inputs/fine_octopus.png",
@@ -788,6 +793,7 @@
       "input_note": "First frame (000.png).",
       "showcase_note": "Pot, the four-legged wooden stand and a leafy canopy are all recognizable, and the plant stands upright like the input frame. Individual leaves are fused into thick, rounded clumps (no thin blades), and the green/brown colours are noticeably paler and more washed out than the baseline. The raw mesh is 130,004 faces in 49 components (main shell 92.1% \u2014 detached leaf-clump fragments) and was decimated to 60,000 for the web.",
       "camera_orbit": "0deg 75deg 105%",
+      "baseline_orbit": "0deg 75deg 105%",
       "run": {
         "name": "fine_plant",
         "input_image": "inputs/fine_plant.png",
@@ -969,6 +975,7 @@
       "input_note": "First frame (000.png), lateral view with open jaw.",
       "showcase_note": "A skull-like form with two dark eye sockets, a nasal region and an open lower jaw lined with tooth-like bumps; the snout is shortened and rounded, bone edges are soft, and colour breaks into blurred cream/grey/brown patches instead of the baseline's sharp dark-brown bone texture and teeth. The raw mesh (109,654 faces, watertight, 12 components of which the main shell is 99.8%) was decimated to 60,000 for the web. No prebuilt baseline existed for this scene in _shared/baseline (the other five baselines are copies of shared assets), so its comparison GLB was built locally from the scene's object_display.glb with the same shared build_glb.mjs flags; quadric simplification stopped at 154,302 faces / 9.57 MB at the 0.002 error tolerance instead of the 60,000-face target.",
       "camera_orbit": "0deg 75deg 105%",
+      "baseline_orbit": "0deg 75deg 105%",
       "run": {
         "name": "fine_dino_skull",
         "input_image": "inputs/fine_dino_skull.png",
@@ -1118,10 +1125,1087 @@
         "original_vertices": 2586676,
         "source": "output/scenes/fine_dino_skull/final/object_display.glb",
         "origin": "built locally (not in _shared/baseline) from output/scenes/fine_dino_skull/final/object_display.glb with showcase/_shared/_tooling/build_glb.mjs --faces 60000 --tex 1024 --quality 82 --error 0.002; quadric simplification stopped at 154,302 faces / 9,574,656 bytes at the 0.002 error tolerance instead of reaching 60,000",
-        "origin_short": "built locally from the scene's object_display.glb with the shared build_glb.mjs (--faces 60000 --tex 1024 --quality 82 --error 0.002); simplification stopped at 154,302 faces / 9.57 MB at the 0.002 tolerance instead of the 60,000 target \u2014 not a shared asset",
+        "origin_short": "built locally with the shared build_glb.mjs (--faces 60000 --tex 1024 --quality 82 --error 0.002) from scenes/fine_dino_skull/final/object_display.glb; simplification stopped at 154,302 faces / 9.57 MB at the 0.002 tolerance instead of the 60,000 target \u2014 not a shared asset",
         "origin_kind": "built_locally"
       },
       "triposr_url": "models/fine_dino_skull.glb"
+    },
+    {
+      "scene": "dinoRing",
+      "title": "Dino ring",
+      "blurb": "White toy triceratops, 48-frame ring orbit, 640\u00d7480 frames.",
+      "input": {
+        "scene": "dinoRing",
+        "source_image": "dinoRing/images/dinoR0001.png",
+        "source_mask": "dinoRing/masks/dinoR0001.png",
+        "source_size": [
+          640,
+          480
+        ],
+        "bbox_xyxy": [
+          129,
+          17,
+          583,
+          429
+        ],
+        "mask_area_px": 119730,
+        "mask_area_frac": 0.3897460997104645,
+        "foreground_ratio": 0.85,
+        "padded_size": 534,
+        "input_path": "inputs/dinoRing.png"
+      },
+      "input_note": "First frame (dinoR0001.png).",
+      "showcase_note": "A squat, pale-white triceratops-like toy is recognisable from its frill, forward horns and stocky body, upright and in the same orientation as the input frame. The frill and back carry dark grey-brown smears where the input has soft shading, the legs are fused into the body mass, and the raw mesh is not watertight (Euler characteristic 3, 6 components, main shell 99.9% of faces); the textured multi-view baseline shows the crisp cream-white toy with separate legs and a clean frill. Web GLB: raw 117,252 faces decimated to 59,998 (1.56 MB).",
+      "camera_orbit": "0deg 75deg 105%",
+      "baseline_orbit": "0deg 75deg 105%",
+      "run": {
+        "name": "dinoRing",
+        "input_image": "inputs/dinoRing.png",
+        "input_size": [
+          534,
+          534
+        ],
+        "weights": {
+          "dir": "weights",
+          "model_ckpt_sha256": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee",
+          "model_ckpt_bytes": 1677246742,
+          "hf_repo": "stabilityai/TripoSR",
+          "hf_revision": "5b521936b01fbe1890f6f9baed0254ab6351c04a",
+          "upstream_repo": "https://github.com/VAST-AI-Research/TripoSR",
+          "upstream_commit": "107cefdc244c39106fa830359024f6a2f1c78871"
+        },
+        "device": "cpu",
+        "torch": "2.16.0+cpu",
+        "torch_cuda_available": false,
+        "mc_resolution": 256,
+        "chunk_size": 8192,
+        "seed": 0,
+        "python": "3.12.10",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "timings_s": {
+          "model_init": 144.576,
+          "forward_scene_code": 108.297,
+          "extract_mesh": 203.22,
+          "export": 0.616,
+          "total": 465.861
+        },
+        "peak_rss_mb": 2277.5,
+        "mesh_raw": {
+          "vertices": 58627,
+          "faces": 117252,
+          "watertight": false,
+          "is_winding_consistent": true,
+          "euler_number": 3,
+          "bounds": [
+            [
+              -0.47088780999183655,
+              -0.4867272973060608,
+              -0.22387433052062988
+            ],
+            [
+              0.4592750072479248,
+              0.4945075511932373,
+              0.3084787130355835
+            ]
+          ],
+          "extents": [
+            0.9301628172397614,
+            0.9812348484992981,
+            0.5323530435562134
+          ],
+          "vertex_colors": {
+            "shape": [
+              58627,
+              4
+            ],
+            "min_rgb": [
+              2
+            ],
+            "max_rgb": [
+              228
+            ]
+          },
+          "orientation_check": {
+            "skimage_gradient_direction": "descent",
+            "signed_volume_raw": null,
+            "faces_flipped": 0
+          },
+          "ply_bytes": 2462609,
+          "glb_bytes": 2346048
+        },
+        "errors": []
+      },
+      "web": {
+        "name": "dinoRing",
+        "raw_faces": 117252,
+        "raw_vertices": 58627,
+        "web_faces": 59998,
+        "web_vertices": 30001,
+        "web_bytes": 1561436,
+        "web_mb": 1.561,
+        "under_10mb": true,
+        "encoding": "vertex colour (COLOR_0, sRGB\u2192linear), no texture; smooth vertex normals; matte non-metallic material",
+        "watertight_after": false,
+        "winding_consistent_after": true,
+        "bounds": [
+          [
+            -0.49445226596372693,
+            -0.47088780999183655,
+            -0.22387433052062988
+          ],
+          [
+            0.48672517948609667,
+            0.4592750072479248,
+            0.3084787130355835
+          ]
+        ],
+        "extents": [
+          0.9811774454498237,
+          0.9301628172397614,
+          0.5323530435562134
+        ],
+        "display_rotation": "+90 deg about +Z (raw TripoSR frame -> upright glTF Y-up, front view from +Z = input view)",
+        "decimation": {
+          "applied": true,
+          "reason": "raw faces 117252 > max_faces 60000",
+          "target_reduction": 0.48828,
+          "raw_faces": 117252,
+          "raw_vertices": 58627,
+          "target_faces": 60000,
+          "max_color_map_distance": 0.0048554840178738675
+        }
+      },
+      "components": {
+        "n_components": 6,
+        "face_sizes_top": [
+          117182,
+          28,
+          24,
+          8,
+          8,
+          2
+        ],
+        "main_frac": 0.9994
+      },
+      "wall": {
+        "exit_code": 0,
+        "wall_s": 622.67,
+        "finished_at": "2026-12-19T20:04:21.4244856+02:00"
+      },
+      "baseline": {
+        "label": "Multi-view baseline (thesis pipeline, views used)",
+        "views_used": 48,
+        "frames_available": 48,
+        "views_note": "",
+        "web_url": "baseline/dinoRing.glb",
+        "web_bytes": 1953964,
+        "web_faces": 64999,
+        "web_vertices": 32578,
+        "encoding": "vertex-colour (COLOR_0), no texture",
+        "original_bytes": 51371308,
+        "original_faces": 675985,
+        "original_vertices": 2027961,
+        "source": "output/scenes/dinoRing/final/object_display.glb",
+        "origin": "copy of shared asset showcase/_shared/baseline/dinoRing.glb (byte-identical)",
+        "origin_short": "copy of shared asset showcase/_shared/baseline/dinoRing.glb (byte-identical)",
+        "origin_kind": "shared_copy"
+      },
+      "triposr_url": "models/dinoRing.glb"
+    },
+    {
+      "scene": "fine_fence",
+      "title": "Fine fence",
+      "blurb": "Ornate metal fence panel, 53 frames available (COLMAP registered 32; baseline uses those 32), 600\u00d7600.",
+      "input": {
+        "scene": "fine_fence",
+        "source_image": "fine_fence/images/039.png",
+        "source_mask": "fine_fence/masks/039.png",
+        "source_size": [
+          600,
+          600
+        ],
+        "bbox_xyxy": [
+          52,
+          160,
+          585,
+          350
+        ],
+        "mask_area_px": 34054,
+        "mask_area_frac": 0.09459444135427475,
+        "foreground_ratio": 0.85,
+        "padded_size": 627,
+        "input_path": "inputs/fine_fence.png"
+      },
+      "input_note": "Frame 039.png \u2014 the cleanest 3/4 view with both posts and the whole panel inside the frame. The first frame (000.png) spans the image edge-to-edge and was rejected.",
+      "showcase_note": "The two ball-topped posts, upright panel and pierced strip are recognisable, but the ornate lattice is reduced to a thick pale slab with a row of round/oval holes: the raw mesh is watertight with genus 8 (Euler \u221214, 34,752 faces), so the openings survive as topological handles while the filigree is gone. Colour is mostly pale white-grey with faint green near the centre instead of the dark green metal of the baseline. The baseline viewer is set to a 70\u00b0 orbit because the baseline reconstruction lies edge-on at 0\u00b0; TripoSR's own mesh faces the camera (0\u00b0).",
+      "camera_orbit": "0deg 75deg 105%",
+      "baseline_orbit": "70deg 72deg 105%",
+      "run": {
+        "name": "fine_fence",
+        "input_image": "inputs/fine_fence.png",
+        "input_size": [
+          627,
+          627
+        ],
+        "weights": {
+          "dir": "weights",
+          "model_ckpt_sha256": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee",
+          "model_ckpt_bytes": 1677246742,
+          "hf_repo": "stabilityai/TripoSR",
+          "hf_revision": "5b521936b01fbe1890f6f9baed0254ab6351c04a",
+          "upstream_repo": "https://github.com/VAST-AI-Research/TripoSR",
+          "upstream_commit": "107cefdc244c39106fa830359024f6a2f1c78871"
+        },
+        "device": "cpu",
+        "torch": "2.16.0+cpu",
+        "torch_cuda_available": false,
+        "mc_resolution": 256,
+        "chunk_size": 8192,
+        "seed": 0,
+        "python": "3.12.10",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "timings_s": {
+          "model_init": 142.398,
+          "forward_scene_code": 80.428,
+          "extract_mesh": 225.65,
+          "export": 0.134,
+          "total": 456.992
+        },
+        "peak_rss_mb": 2645.0,
+        "mesh_raw": {
+          "vertices": 17362,
+          "faces": 34752,
+          "watertight": true,
+          "is_winding_consistent": true,
+          "euler_number": -14,
+          "bounds": [
+            [
+              -0.20788681507110596,
+              -0.5300557613372803,
+              -0.18001919984817505
+            ],
+            [
+              0.18703508377075195,
+              0.5247827768325806,
+              0.14565885066986084
+            ]
+          ],
+          "extents": [
+            0.3949218988418579,
+            1.0548385381698608,
+            0.3256780505180359
+          ],
+          "vertex_colors": {
+            "shape": [
+              17362,
+              4
+            ],
+            "min_rgb": [
+              3
+            ],
+            "max_rgb": [
+              198
+            ]
+          },
+          "orientation_check": {
+            "skimage_gradient_direction": "descent",
+            "signed_volume_raw": 0.0066486998974543575,
+            "faces_flipped": 0
+          },
+          "ply_bytes": 729868,
+          "glb_bytes": 695804
+        },
+        "errors": []
+      },
+      "web": {
+        "name": "fine_fence",
+        "raw_faces": 34752,
+        "raw_vertices": 17362,
+        "web_faces": 34752,
+        "web_vertices": 17362,
+        "web_bytes": 904588,
+        "web_mb": 0.905,
+        "under_10mb": true,
+        "encoding": "vertex colour (COLOR_0, sRGB\u2192linear), no texture; smooth vertex normals; matte non-metallic material",
+        "watertight_after": true,
+        "winding_consistent_after": true,
+        "bounds": [
+          [
+            -0.5247827768325806,
+            -0.20788681507110593,
+            -0.18001919984817505
+          ],
+          [
+            0.5300557613372803,
+            0.18703508377075193,
+            0.14565885066986084
+          ]
+        ],
+        "extents": [
+          1.0548385381698608,
+          0.39492189884185785,
+          0.3256780505180359
+        ],
+        "display_rotation": "+90 deg about +Z (raw TripoSR frame -> upright glTF Y-up, front view from +Z = input view)",
+        "decimation": {
+          "applied": false,
+          "reason": "raw mesh already <= max_faces",
+          "raw_faces": 34752,
+          "raw_vertices": 17362,
+          "target_faces": 60000
+        }
+      },
+      "components": {
+        "n_components": 1,
+        "face_sizes_top": [
+          34752
+        ],
+        "main_frac": 1.0
+      },
+      "wall": {
+        "exit_code": 0,
+        "wall_s": 615.77,
+        "finished_at": "2026-12-19T20:14:37.5537019+02:00"
+      },
+      "baseline": {
+        "label": "Multi-view baseline (thesis pipeline, views used)",
+        "views_used": 32,
+        "frames_available": 53,
+        "views_note": "53 frames available; COLMAP registered 32 of 53 (21 unregistered), and the baseline reconstruction used those 32 registered views (counters in output/scenes/fine_fence/cameras/stats.json)",
+        "web_url": "baseline/fine_fence.glb",
+        "web_bytes": 1860948,
+        "web_faces": 64290,
+        "web_vertices": 30229,
+        "encoding": "vertex-colour (COLOR_0), no texture",
+        "original_bytes": 143989792,
+        "original_faces": 1951094,
+        "original_vertices": 5853282,
+        "source": "output/scenes/fine_fence/final/object_display.glb",
+        "origin": "built locally (not in _shared/baseline) from output/scenes/fine_fence/final/object_display.glb: the shared-flags build_glb.mjs run (--faces 60000 --tex 1024 --quality 82 --error 0.002) stalled at 292,955 faces / 17.48 MB; a textured --sloppy 1 build (59,340 faces / 1.15 MB) shredded the metal lattice and was rejected; shipped file is the vertex-colour bake `bake_vcolor.mjs --faces 65000` from the shared _tooling",
+        "origin_short": "built locally from scenes/fine_fence/final/object_display.glb with the shared bake_vcolor.mjs --faces 65000 (vertex-colour bake). The shared-flags build_glb.mjs run stalled at 292,955 faces / 17.48 MB and a 59,340-face textured 'sloppy' build shredded the lattice \u2014 not in _shared/baseline",
+        "origin_kind": "built_locally"
+      },
+      "triposr_url": "models/fine_fence.glb"
+    },
+    {
+      "scene": "fine_flower",
+      "title": "Fine flower",
+      "blurb": "Pink flower bouquet, 60 frames, 1200\u00d7800.",
+      "input": {
+        "scene": "fine_flower",
+        "source_image": "fine_flower/images/000.png",
+        "source_mask": "fine_flower/masks/000.png",
+        "source_size": [
+          1200,
+          800
+        ],
+        "bbox_xyxy": [
+          325,
+          154,
+          880,
+          800
+        ],
+        "mask_area_px": 142120,
+        "mask_area_frac": 0.14804166555404663,
+        "foreground_ratio": 0.85,
+        "padded_size": 760,
+        "input_path": "inputs/fine_flower.png"
+      },
+      "input_note": "First frame (000.png). The stems run out of the photo at the bottom edge, so the mask ends at the image border.",
+      "showcase_note": "Comes out as a fused clump of pink-and-white petals on thin stems: recognisable as flowers, but individual petals are fused into spiky blobs with white/grey streaks, leaves are mostly gone and colours are blotchy pink/white/orange. The raw mesh is watertight with Euler characteristic \u221284 (genus 43 \u2014 the gaps between petals and stems), 171,878 faces, decimated to 59,998 for the web; the multi-view baseline shows more distinct blossoms but is itself a rough vertex-coloured bake.",
+      "camera_orbit": "0deg 75deg 105%",
+      "baseline_orbit": "0deg 75deg 105%",
+      "run": {
+        "name": "fine_flower",
+        "input_image": "inputs/fine_flower.png",
+        "input_size": [
+          760,
+          760
+        ],
+        "weights": {
+          "dir": "weights",
+          "model_ckpt_sha256": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee",
+          "model_ckpt_bytes": 1677246742,
+          "hf_repo": "stabilityai/TripoSR",
+          "hf_revision": "5b521936b01fbe1890f6f9baed0254ab6351c04a",
+          "upstream_repo": "https://github.com/VAST-AI-Research/TripoSR",
+          "upstream_commit": "107cefdc244c39106fa830359024f6a2f1c78871"
+        },
+        "device": "cpu",
+        "torch": "2.16.0+cpu",
+        "torch_cuda_available": false,
+        "mc_resolution": 256,
+        "chunk_size": 8192,
+        "seed": 0,
+        "python": "3.12.10",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "timings_s": {
+          "model_init": 78.568,
+          "forward_scene_code": 57.833,
+          "extract_mesh": 174.765,
+          "export": 0.306,
+          "total": 317.779
+        },
+        "peak_rss_mb": 3490.7,
+        "mesh_raw": {
+          "vertices": 85855,
+          "faces": 171878,
+          "watertight": true,
+          "is_winding_consistent": true,
+          "euler_number": -84,
+          "bounds": [
+            [
+              -0.5079280734062195,
+              -0.44509586691856384,
+              -0.41281887888908386
+            ],
+            [
+              0.4929591417312622,
+              0.41939663887023926,
+              0.38724029064178467
+            ]
+          ],
+          "extents": [
+            1.0008872151374817,
+            0.8644925057888031,
+            0.8000591695308685
+          ],
+          "vertex_colors": {
+            "shape": [
+              85855,
+              4
+            ],
+            "min_rgb": [
+              2
+            ],
+            "max_rgb": [
+              244
+            ]
+          },
+          "orientation_check": {
+            "skimage_gradient_direction": "descent",
+            "signed_volume_raw": 0.05299221871875883,
+            "faces_flipped": 0
+          },
+          "ply_bytes": 3608395,
+          "glb_bytes": 3437212
+        },
+        "errors": []
+      },
+      "web": {
+        "name": "fine_flower",
+        "raw_faces": 171878,
+        "raw_vertices": 85855,
+        "web_faces": 59998,
+        "web_vertices": 29919,
+        "web_bytes": 1559140,
+        "web_mb": 1.559,
+        "under_10mb": true,
+        "encoding": "vertex colour (COLOR_0, sRGB\u2192linear), no texture; smooth vertex normals; matte non-metallic material",
+        "watertight_after": false,
+        "winding_consistent_after": true,
+        "bounds": [
+          [
+            -0.4192015824318603,
+            -0.5078620192788775,
+            -0.41273029361039926
+          ],
+          [
+            0.4452431311491502,
+            0.4929591417312622,
+            0.38719891621306085
+          ]
+        ],
+        "extents": [
+          0.8644447135810105,
+          1.0008211610101396,
+          0.79992920982346
+        ],
+        "display_rotation": "+90 deg about +Z (raw TripoSR frame -> upright glTF Y-up, front view from +Z = input view)",
+        "decimation": {
+          "applied": true,
+          "reason": "raw faces 171878 > max_faces 60000",
+          "target_reduction": 0.65092,
+          "raw_faces": 171878,
+          "raw_vertices": 85855,
+          "target_faces": 60000,
+          "max_color_map_distance": 0.004953717905615856
+        }
+      },
+      "components": {
+        "n_components": 30,
+        "face_sizes_top": [
+          160504,
+          8398,
+          492,
+          448,
+          436,
+          368
+        ],
+        "main_frac": 0.9338
+      },
+      "wall": {
+        "exit_code": 0,
+        "wall_s": 416.97,
+        "finished_at": "2026-12-19T20:21:34.6132170+02:00"
+      },
+      "baseline": {
+        "label": "Multi-view baseline (thesis pipeline, views used)",
+        "views_used": 60,
+        "frames_available": 60,
+        "views_note": "",
+        "web_url": "baseline/fine_flower.glb",
+        "web_bytes": 1907708,
+        "web_faces": 64884,
+        "web_vertices": 31330,
+        "encoding": "vertex-colour (COLOR_0), no texture",
+        "original_bytes": 176983784,
+        "original_faces": 2379158,
+        "original_vertices": 7137474,
+        "source": "output/scenes/fine_flower/final/object_display.glb",
+        "origin": "built locally (not in _shared/baseline) from output/scenes/fine_flower/final/object_display.glb: the shared-flags build_glb.mjs run (--faces 60000 --tex 1024 --quality 82 --error 0.002) stalled at 498,755 faces / 30.97 MB; a textured --sloppy 1 build (59,341 faces / 1.35 MB) came out brown with wrong colours and was rejected; shipped file is the vertex-colour bake `bake_vcolor.mjs --faces 65000` from the shared _tooling",
+        "origin_short": "built locally from scenes/fine_flower/final/object_display.glb with the shared bake_vcolor.mjs --faces 65000 (vertex-colour bake). The shared-flags build_glb.mjs run stalled at 498,755 faces / 30.97 MB and a 59,341-face textured 'sloppy' build came out brown \u2014 not in _shared/baseline",
+        "origin_kind": "built_locally"
+      },
+      "triposr_url": "models/fine_flower.glb"
+    },
+    {
+      "scene": "ignatius",
+      "title": "Ignatius",
+      "blurb": "Seated St. Ignatius statue on a rock base, 66 frames, 1920\u00d71080 (masks from iter2_coverage).",
+      "input": {
+        "scene": "ignatius",
+        "source_image": "scenes/ignatius/images/000049.jpg",
+        "source_mask": "iter2_coverage/masks/000049.png",
+        "source_size": [
+          1920,
+          1080
+        ],
+        "bbox_xyxy": [
+          694,
+          55,
+          1056,
+          1059
+        ],
+        "mask_area_px": 241928,
+        "mask_area_frac": 0.11667052656412125,
+        "foreground_ratio": 0.85,
+        "padded_size": 1181,
+        "input_path": "inputs/ignatius.png"
+      },
+      "input_note": "Frame 000049.jpg \u2014 clean full-body front view with the whole statue and rock base inside the frame. The first frame (000001.jpg) shows the statue much smaller and farther away.",
+      "showcase_note": "Reads as an upright seated figure on a rock base \u2014 head, shoulders, lap and drapery mass come through in the right proportions \u2014 but the face is a featureless oval, arms and legs fuse into the robe/body mass, the book and knee detail are gone, and the surface is lumpy. Colours are mostly white/cream plaster-like with brown-green smudges on the abdomen; the green patina and carved rock base of the baseline are reduced to a pale grey base. Raw mesh 66,292 faces, watertight with Euler \u22124 (genus 3), decimated to 60,000 for the web; peak RSS matched the other runs despite the 1920\u00d71080 input because the network always resizes to 512\u00b2.",
+      "camera_orbit": "0deg 75deg 105%",
+      "baseline_orbit": "0deg 75deg 105%",
+      "run": {
+        "name": "ignatius",
+        "input_image": "inputs/ignatius.png",
+        "input_size": [
+          1181,
+          1181
+        ],
+        "weights": {
+          "dir": "weights",
+          "model_ckpt_sha256": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee",
+          "model_ckpt_bytes": 1677246742,
+          "hf_repo": "stabilityai/TripoSR",
+          "hf_revision": "5b521936b01fbe1890f6f9baed0254ab6351c04a",
+          "upstream_repo": "https://github.com/VAST-AI-Research/TripoSR",
+          "upstream_commit": "107cefdc244c39106fa830359024f6a2f1c78871"
+        },
+        "device": "cpu",
+        "torch": "2.16.0+cpu",
+        "torch_cuda_available": false,
+        "mc_resolution": 256,
+        "chunk_size": 8192,
+        "seed": 0,
+        "python": "3.12.10",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "timings_s": {
+          "model_init": 76.593,
+          "forward_scene_code": 47.158,
+          "extract_mesh": 113.979,
+          "export": 0.145,
+          "total": 250.421
+        },
+        "peak_rss_mb": 3261.5,
+        "mesh_raw": {
+          "vertices": 33142,
+          "faces": 66292,
+          "watertight": true,
+          "is_winding_consistent": true,
+          "euler_number": -4,
+          "bounds": [
+            [
+              -0.47995874285697937,
+              -0.17347997426986694,
+              -0.241965651512146
+            ],
+            [
+              0.46048688888549805,
+              0.18698525428771973,
+              0.21275413036346436
+            ]
+          ],
+          "extents": [
+            0.9404456317424774,
+            0.36046522855758667,
+            0.45471978187561035
+          ],
+          "vertex_colors": {
+            "shape": [
+              33142,
+              4
+            ],
+            "min_rgb": [
+              1
+            ],
+            "max_rgb": [
+              245
+            ]
+          },
+          "orientation_check": {
+            "skimage_gradient_direction": "descent",
+            "signed_volume_raw": 0.04940694990446973,
+            "faces_flipped": 0
+          },
+          "ply_bytes": 1392368,
+          "glb_bytes": 1326768
+        },
+        "errors": []
+      },
+      "web": {
+        "name": "ignatius",
+        "raw_faces": 66292,
+        "raw_vertices": 33142,
+        "web_faces": 60000,
+        "web_vertices": 29996,
+        "web_bytes": 1561324,
+        "web_mb": 1.561,
+        "under_10mb": true,
+        "encoding": "vertex colour (COLOR_0, sRGB\u2192linear), no texture; smooth vertex normals; matte non-metallic material",
+        "watertight_after": false,
+        "winding_consistent_after": true,
+        "bounds": [
+          [
+            -0.18698525428771975,
+            -0.47995874285697937,
+            -0.2419676045202334
+          ],
+          [
+            0.17347997426986694,
+            0.46048688888549805,
+            0.21275413036346436
+          ]
+        ],
+        "extents": [
+          0.36046522855758667,
+          0.9404456317424774,
+          0.4547217348836977
+        ],
+        "display_rotation": "+90 deg about +Z (raw TripoSR frame -> upright glTF Y-up, front view from +Z = input view)",
+        "decimation": {
+          "applied": true,
+          "reason": "raw faces 66292 > max_faces 60000",
+          "target_reduction": 0.09491,
+          "raw_faces": 66292,
+          "raw_vertices": 33142,
+          "target_faces": 60000,
+          "max_color_map_distance": 0.003813025614672694
+        }
+      },
+      "components": {
+        "n_components": 4,
+        "face_sizes_top": [
+          66260,
+          16,
+          8,
+          8
+        ],
+        "main_frac": 0.9995
+      },
+      "wall": {
+        "exit_code": 0,
+        "wall_s": 376.72,
+        "finished_at": "2026-12-19T20:27:51.4363131+02:00"
+      },
+      "baseline": {
+        "label": "Multi-view baseline (thesis pipeline, views used)",
+        "views_used": 66,
+        "frames_available": 66,
+        "views_note": "",
+        "web_url": "baseline/ignatius.glb",
+        "web_bytes": 1677628,
+        "web_faces": 58120,
+        "web_vertices": 38260,
+        "encoding": "texture:(1024, 603) RGB (WebP baseColor)",
+        "original_bytes": 5895512,
+        "original_faces": 58120,
+        "original_vertices": 173761,
+        "source": "output/iter2_coverage/final/object.glb",
+        "origin": "built locally (not in _shared/baseline) with showcase/_shared/_tooling/build_glb.mjs --faces 0 --tex 1024 --quality 82 --error 0.002 from output/iter2_coverage/final/object.glb (58,120 faces kept, no decimation needed; baseColor resized to 1024 WebP)",
+        "origin_short": "built locally with the shared build_glb.mjs --faces 0 --tex 1024 --quality 82 from iter2_coverage/final/object.glb (58,120 faces kept, no decimation; texture resized to 1024 WebP) \u2014 not in _shared/baseline",
+        "origin_kind": "built_locally"
+      },
+      "triposr_url": "models/ignatius.glb"
+    },
+    {
+      "scene": "templeSparse",
+      "title": "Temple sparse",
+      "blurb": "Stone temple structure, sparse 16-frame set, 640\u00d7480.",
+      "input": {
+        "scene": "templeSparse",
+        "source_image": "scenes/templeSparse/images/templeSR0001.png",
+        "source_mask": "scenes/templeSparseRing/masks/templeSR0001.png",
+        "source_size": [
+          640,
+          480
+        ],
+        "bbox_xyxy": [
+          131,
+          111,
+          575,
+          382
+        ],
+        "mask_area_px": 70342,
+        "mask_area_frac": 0.22897785902023315,
+        "foreground_ratio": 0.85,
+        "padded_size": 522,
+        "input_path": "inputs/templeSparse.png"
+      },
+      "input_note": "First frame (templeSR0001.png) from scenes/templeSparse/images with its mask from scenes/templeSparseRing/masks. Frame and mask are byte-identical to templeRing's first frame and mask, so TripoSR returns the same mesh as on the templeRing card; the comparison baseline here is the sparse 16-view templeSparseRing reconstruction.",
+      "showcase_note": "Same TripoSR mesh as the templeRing card: the first frame and mask are byte-identical to templeRing's (verified by SHA-256 on the input PNG), and this deterministic CPU run produced a byte-identical raw mesh (58,600 faces) and web GLB (1,524,976 bytes), so the templeRing description applies. The comparison baseline differs: the 16-view templeSparseRing reconstruction is thinner and rougher, standing edge-on at orbit 0\u00b0, than the 47-view templeRing baseline.",
+      "camera_orbit": "0deg 75deg 105%",
+      "baseline_orbit": "0deg 75deg 105%",
+      "run": {
+        "name": "templeSparse",
+        "input_image": "inputs/templeSparse.png",
+        "input_size": [
+          522,
+          522
+        ],
+        "weights": {
+          "dir": "weights",
+          "model_ckpt_sha256": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee",
+          "model_ckpt_bytes": 1677246742,
+          "hf_repo": "stabilityai/TripoSR",
+          "hf_revision": "5b521936b01fbe1890f6f9baed0254ab6351c04a",
+          "upstream_repo": "https://github.com/VAST-AI-Research/TripoSR",
+          "upstream_commit": "107cefdc244c39106fa830359024f6a2f1c78871"
+        },
+        "device": "cpu",
+        "torch": "2.16.0+cpu",
+        "torch_cuda_available": false,
+        "mc_resolution": 256,
+        "chunk_size": 8192,
+        "seed": 0,
+        "python": "3.12.10",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "timings_s": {
+          "model_init": 55.936,
+          "forward_scene_code": 46.958,
+          "extract_mesh": 72.382,
+          "export": 0.07,
+          "total": 179.512
+        },
+        "peak_rss_mb": 3375.4,
+        "mesh_raw": {
+          "vertices": 29298,
+          "faces": 58600,
+          "watertight": true,
+          "is_winding_consistent": true,
+          "euler_number": -2,
+          "bounds": [
+            [
+              -0.3375559449195862,
+              -0.5211910009384155,
+              -0.03922003507614136
+            ],
+            [
+              0.3169870376586914,
+              0.5218337774276733,
+              0.13082754611968994
+            ]
+          ],
+          "extents": [
+            0.6545429825782776,
+            1.0430247783660889,
+            0.1700475811958313
+          ],
+          "vertex_colors": {
+            "shape": [
+              29298,
+              4
+            ],
+            "min_rgb": [
+              7
+            ],
+            "max_rgb": [
+              228
+            ]
+          },
+          "orientation_check": {
+            "skimage_gradient_direction": "descent",
+            "signed_volume_raw": 0.019474985342387355,
+            "faces_flipped": 0
+          },
+          "ply_bytes": 1230868,
+          "glb_bytes": 1172960
+        },
+        "errors": []
+      },
+      "web": {
+        "name": "templeSparse",
+        "raw_faces": 58600,
+        "raw_vertices": 29298,
+        "web_faces": 58600,
+        "web_vertices": 29298,
+        "web_bytes": 1524976,
+        "web_mb": 1.525,
+        "under_10mb": true,
+        "encoding": "vertex colour (COLOR_0, sRGB\u2192linear), no texture; smooth vertex normals; matte non-metallic material",
+        "watertight_after": true,
+        "winding_consistent_after": true,
+        "bounds": [
+          [
+            -0.5218337774276733,
+            -0.3375559449195862,
+            -0.03922003507614136
+          ],
+          [
+            0.5211910009384155,
+            0.31698703765869146,
+            0.13082754611968994
+          ]
+        ],
+        "extents": [
+          1.0430247783660889,
+          0.6545429825782776,
+          0.1700475811958313
+        ],
+        "display_rotation": "+90 deg about +Z (raw TripoSR frame -> upright glTF Y-up, front view from +Z = input view)",
+        "decimation": {
+          "applied": false,
+          "reason": "raw mesh already <= max_faces",
+          "raw_faces": 58600,
+          "raw_vertices": 29298,
+          "target_faces": 60000
+        }
+      },
+      "components": {
+        "n_components": 1,
+        "face_sizes_top": [
+          58600
+        ],
+        "main_frac": 1.0
+      },
+      "wall": {
+        "exit_code": 0,
+        "wall_s": 255.95,
+        "finished_at": "2026-12-19T20:32:07.4440915+02:00"
+      },
+      "baseline": {
+        "label": "Multi-view baseline (thesis pipeline, views used)",
+        "views_used": 16,
+        "frames_available": 16,
+        "views_note": "",
+        "web_url": "baseline/templeSparse.glb",
+        "web_bytes": 3409164,
+        "web_faces": 60000,
+        "web_vertices": 78889,
+        "encoding": "texture:(1024, 550) RGB (WebP baseColor)",
+        "original_bytes": 23827572,
+        "original_faces": 312746,
+        "original_vertices": 938238,
+        "source": "output/scenes/templeSparseRing/final/object_display.glb",
+        "origin": "built locally (not in _shared/baseline) with showcase/_shared/_tooling/build_glb.mjs --faces 60000 --tex 1024 --quality 82 --error 0.002 from output/scenes/templeSparseRing/final/object_display.glb",
+        "origin_short": "built locally with the shared build_glb.mjs --faces 60000 --tex 1024 --quality 82 from scenes/templeSparseRing/final/object_display.glb \u2014 not in _shared/baseline",
+        "origin_kind": "built_locally"
+      },
+      "triposr_url": "models/templeSparse.glb"
+    },
+    {
+      "scene": "dinoSparse",
+      "title": "Dino sparse",
+      "blurb": "White toy triceratops, sparse 16-frame set, 640\u00d7480.",
+      "input": {
+        "scene": "dinoSparse",
+        "source_image": "scenes/dinoSparse/images/dinoSR0001.png",
+        "source_mask": "scenes/dinoSparseRing/masks/dinoSR0001.png",
+        "source_size": [
+          640,
+          480
+        ],
+        "bbox_xyxy": [
+          126,
+          4,
+          579,
+          439
+        ],
+        "mask_area_px": 130208,
+        "mask_area_frac": 0.42385417222976685,
+        "foreground_ratio": 0.85,
+        "padded_size": 533,
+        "input_path": "inputs/dinoSparse.png"
+      },
+      "input_note": "First frame (dinoSR0001.png) from scenes/dinoSparse/images; masks from scenes/dinoSparseRing/masks; the baseline is the dinoSparseRing reconstruction (16 views).",
+      "showcase_note": "Same family of result as dinoRing, from an independent 16-frame photo set (its first frame differs from dinoRing's): a squat pale triceratops-like blob with frill, horns and fused legs, upright and facing the camera. Dark grey-brown smears cover much of the frill and back, more heavily than on the dinoRing card. Raw mesh 113,688 faces, watertight with Euler characteristic 4 (genus \u22121 \u2192 6 components, main shell 99.9%), decimated to 59,998 for the web; the sparse 16-view dinoSparseRing baseline is a clean cream-white toy with distinct frill and legs. Wall-clock is not recorded for this scene: the 40-minute background job timeout killed the first queue while dinoSparse was running, and it was relaunched directly (exit 0); in-process total is 205.3 s and peak RSS 3,577 MB.",
+      "camera_orbit": "0deg 75deg 105%",
+      "baseline_orbit": "0deg 75deg 105%",
+      "run": {
+        "name": "dinoSparse",
+        "input_image": "inputs/dinoSparse.png",
+        "input_size": [
+          533,
+          533
+        ],
+        "weights": {
+          "dir": "weights",
+          "model_ckpt_sha256": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee",
+          "model_ckpt_bytes": 1677246742,
+          "hf_repo": "stabilityai/TripoSR",
+          "hf_revision": "5b521936b01fbe1890f6f9baed0254ab6351c04a",
+          "upstream_repo": "https://github.com/VAST-AI-Research/TripoSR",
+          "upstream_commit": "107cefdc244c39106fa830359024f6a2f1c78871"
+        },
+        "device": "cpu",
+        "torch": "2.16.0+cpu",
+        "torch_cuda_available": false,
+        "mc_resolution": 256,
+        "chunk_size": 8192,
+        "seed": 0,
+        "python": "3.12.10",
+        "platform": "Windows-10-10.0.19045-SP0",
+        "timings_s": {
+          "model_init": 70.117,
+          "forward_scene_code": 44.151,
+          "extract_mesh": 86.919,
+          "export": 0.078,
+          "total": 205.321
+        },
+        "peak_rss_mb": 3577.0,
+        "mesh_raw": {
+          "vertices": 56848,
+          "faces": 113688,
+          "watertight": true,
+          "is_winding_consistent": true,
+          "euler_number": 4,
+          "bounds": [
+            [
+              -0.4401046335697174,
+              -0.4332537055015564,
+              -0.2515236735343933
+            ],
+            [
+              0.46025264263153076,
+              0.444866418838501,
+              0.2594034671783447
+            ]
+          ],
+          "extents": [
+            0.9003572762012482,
+            0.8781201243400574,
+            0.510927140712738
+          ],
+          "vertex_colors": {
+            "shape": [
+              56848,
+              4
+            ],
+            "min_rgb": [
+              2
+            ],
+            "max_rgb": [
+              221
+            ]
+          },
+          "orientation_check": {
+            "skimage_gradient_direction": "descent",
+            "signed_volume_raw": 0.1113201290276979,
+            "faces_flipped": 0
+          },
+          "ply_bytes": 2387813,
+          "glb_bytes": 2274816
+        },
+        "errors": []
+      },
+      "web": {
+        "name": "dinoSparse",
+        "raw_faces": 113688,
+        "raw_vertices": 56848,
+        "web_faces": 59998,
+        "web_vertices": 30003,
+        "web_bytes": 1561492,
+        "web_mb": 1.561,
+        "under_10mb": true,
+        "encoding": "vertex colour (COLOR_0, sRGB\u2192linear), no texture; smooth vertex normals; matte non-metallic material",
+        "watertight_after": false,
+        "winding_consistent_after": true,
+        "bounds": [
+          [
+            -0.444866418838501,
+            -0.4401916559151792,
+            -0.2513831059221847
+          ],
+          [
+            0.43327341997220126,
+            0.4602761578093995,
+            0.2594034671783447
+          ]
+        ],
+        "extents": [
+          0.8781398388107022,
+          0.9004678137245787,
+          0.5107865731005294
+        ],
+        "display_rotation": "+90 deg about +Z (raw TripoSR frame -> upright glTF Y-up, front view from +Z = input view)",
+        "decimation": {
+          "applied": true,
+          "reason": "raw faces 113688 > max_faces 60000",
+          "target_reduction": 0.47224,
+          "raw_faces": 113688,
+          "raw_vertices": 56848,
+          "target_faces": 60000,
+          "max_color_map_distance": 0.004910824239458728
+        }
+      },
+      "components": {
+        "n_components": 6,
+        "face_sizes_top": [
+          113596,
+          44,
+          24,
+          8,
+          8,
+          8
+        ],
+        "main_frac": 0.9992
+      },
+      "wall": {
+        "exit_code": 0,
+        "wall_s": null,
+        "wall_note": "not recorded: the 40-minute background shell timeout killed run_all.ps1 while dinoSparse was running (20:32), the runner was relaunched directly (exit 0, run.json written 20:41:33 local); in-process total 205.3 s from run.json",
+        "finished_at": "2026-12-19T20:41:33+02:00"
+      },
+      "baseline": {
+        "label": "Multi-view baseline (thesis pipeline, views used)",
+        "views_used": 16,
+        "frames_available": 16,
+        "views_note": "",
+        "web_url": "baseline/dinoSparse.glb",
+        "web_bytes": 3012564,
+        "web_faces": 60000,
+        "web_vertices": 67916,
+        "encoding": "texture:(1024, 604) RGB (WebP baseColor)",
+        "original_bytes": 42182480,
+        "original_faces": 568578,
+        "original_vertices": 1705734,
+        "source": "output/scenes/dinoSparseRing/final/object_display.glb",
+        "origin": "built locally (not in _shared/baseline) with showcase/_shared/_tooling/build_glb.mjs --faces 60000 --tex 1024 --quality 82 --error 0.002 from output/scenes/dinoSparseRing/final/object_display.glb",
+        "origin_short": "built locally with the shared build_glb.mjs --faces 60000 --tex 1024 --quality 82 from scenes/dinoSparseRing/final/object_display.glb \u2014 not in _shared/baseline",
+        "origin_kind": "built_locally"
+      },
+      "triposr_url": "models/dinoSparse.glb"
     }
   ],
   "failures": []

@@ -65,6 +65,8 @@ h2 .num { color:var(--dim); font:600 15px var(--mono); margin-right:10px; }
 .provenance { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:11px 16px; margin:0 0 22px; color:#bcc8d9; font-size:13.5px; }
 .provenance p { margin:5px 0; }
 .provenance .k { font:600 11px var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-right:6px; }
+.provenance ul.prov-list { margin:5px 0 4px; padding-left:20px; }
+.provenance ul.prov-list li { margin:4px 0; }
 .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:1px; }
 .dot.tri { background:var(--tri); } .dot.base { background:var(--base); }
 
@@ -136,11 +138,11 @@ footer p { margin:4px 0; }
 <header class="hero"><div class="wrap">
   <div class="eyebrow">Single-image image-to-3D · supplementary generative baseline</div>
   <h1>TripoSR on thesis scenes:<br><em>one frame in, a whole object out.</em></h1>
-  <p class="lead">Six objects from the thesis photogrammetry scenes, reconstructed by <strong>TripoSR</strong> from a single
-  masked frame each, on CPU. Every card below shows the generated mesh next to the thesis pipeline's multi-view baseline for
-  comparison. Single-image output is generative: unseen sides are guessed, not measured.</p>
+  <p class="lead">12 objects from the thesis photogrammetry datasets — ring, sparse, fine and figurine scenes — reconstructed by
+  <strong>TripoSR</strong> from a single masked frame each, on CPU. Every card below shows the generated mesh next to the thesis
+  pipeline's multi-view baseline for comparison. Single-image output is generative: unseen sides are guessed, not measured.</p>
   <div class="badges">
-    <span class="badge">6 scenes · 1 frame each</span>
+    <span class="badge">12 scenes · 1 frame each</span>
     <span class="badge">CPU-only inference (GPU: 4 GB, needs ~6 GB)</span>
     <span class="badge">256³ marching cubes · vertex colours</span>
     <span class="badge">weights: stabilityai/TripoSR @ 5b52193</span>
@@ -200,11 +202,11 @@ footer p { margin:4px 0; }
   pixel overlays.</p>
   <div class="legend">
     <span><span class="dot tri"></span><b>TripoSR</b> — 1 source frame, generative, CPU</span>
-    <span><span class="dot base"></span><b>Baseline</b> — 45–66 views per scene, multi-view photogrammetry; five copied from the shared assets, one built locally with the shared tooling</span>
+    <span><span class="dot base"></span><b>Baseline</b> — 16–66 views per scene, multi-view photogrammetry; 6 copied from the shared assets, 6 built locally with the shared tooling</span>
   </div>
   <div class="provenance">
-    <p><span class="k">Baseline provenance</span> The baseline meshes for templeRing, bust, ganesha, fine_octopus, fine_plant are byte-identical copies of the shared showcase assets in <code>_shared/baseline/</code>. <code>fine_dino_skull</code> had no prebuilt shared baseline, so its comparison GLB was built locally from that scene's <code>output/scenes/fine_dino_skull/final/object_display.glb</code> with the same shared tooling (<code>build_glb.mjs --faces 60000 --tex 1024 --quality 82 --error 0.002</code>): quadric simplification stopped at <strong>154,302 faces / 9.57 MB</strong> at the 0.002 error tolerance instead of reaching the 60,000-face target — which is why that one baseline has 154,302 faces where the others have ~60,000, and why its card is heavier. Per-scene counts and provenance are in <a href="data/results.json"><code>data/results.json</code></a> (<code>scenes[].baseline.origin</code>).</p>
-    <p><span class="k">Loading</span> Every viewer is a stock <code>&lt;model-viewer&gt;</code> using its default viewport-triggered loading: a GLB is fetched only when its card scrolls into view, so the first screen does not download all 12 meshes. Scrolling through the whole page transfers 30.5 MB of meshes plus the 0.96 MB viewer; the single heaviest file is the textured <code>fine_dino_skull</code> baseline (9.57 MB, 154,302 faces, built locally with the shared tooling).</p>
+    <p><span class="k">Baseline provenance</span> The baseline meshes for templeRing, bust, ganesha, fine_octopus, fine_plant, dinoRing are byte-identical copies of the shared showcase assets in <code>_shared/baseline/</code>. The other 6 baselines were built locally for this showcase with the same shared tooling and are <strong>not</strong> in <code>_shared/baseline/</code>:<ul class="prov-list"><li><code>fine_dino_skull</code> — built locally with the shared build_glb.mjs (--faces 60000 --tex 1024 --quality 82 --error 0.002) from scenes/fine_dino_skull/final/object_display.glb; simplification stopped at 154,302 faces / 9.57 MB at the 0.002 tolerance instead of the 60,000 target — not a shared asset</li><li><code>fine_fence</code> — built locally from scenes/fine_fence/final/object_display.glb with the shared bake_vcolor.mjs --faces 65000 (vertex-colour bake). The shared-flags build_glb.mjs run stalled at 292,955 faces / 17.48 MB and a 59,340-face textured &#x27;sloppy&#x27; build shredded the lattice — not in _shared/baseline</li><li><code>fine_flower</code> — built locally from scenes/fine_flower/final/object_display.glb with the shared bake_vcolor.mjs --faces 65000 (vertex-colour bake). The shared-flags build_glb.mjs run stalled at 498,755 faces / 30.97 MB and a 59,341-face textured &#x27;sloppy&#x27; build came out brown — not in _shared/baseline</li><li><code>ignatius</code> — built locally with the shared build_glb.mjs --faces 0 --tex 1024 --quality 82 from iter2_coverage/final/object.glb (58,120 faces kept, no decimation; texture resized to 1024 WebP) — not in _shared/baseline</li><li><code>templeSparse</code> — built locally with the shared build_glb.mjs --faces 60000 --tex 1024 --quality 82 from scenes/templeSparseRing/final/object_display.glb — not in _shared/baseline</li><li><code>dinoSparse</code> — built locally with the shared build_glb.mjs --faces 60000 --tex 1024 --quality 82 from scenes/dinoSparseRing/final/object_display.glb — not in _shared/baseline</li></ul>Every card's baseline stat tile also prints its own provenance line. Per-scene counts and provenance are in <a href="data/results.json"><code>data/results.json</code></a> (<code>scenes[].baseline.origin</code>).</p>
+    <p><span class="k">Loading</span> Every viewer is a stock <code>&lt;model-viewer&gt;</code> using its default viewport-triggered loading: a GLB is fetched only when its card scrolls into view, so the first screen does not download all 24 meshes. Scrolling through the whole page transfers 53.0 MB of meshes (12 TripoSR GLBs 0.90–1.56 MB, 12 baselines 1.68–9.57 MB) plus the 0.96 MB viewer; the single heaviest file is <code>baseline/fine_dino_skull.glb</code> (9.57 MB, textured).</p>
   </div>
   
 <article class="card" id="scene-templeRing">
@@ -230,6 +232,7 @@ footer p { margin:4px 0; }
     <figure class="viewer base">
       <figcaption><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 47 images · for comparison</span></figcaption>
       <model-viewer src="baseline/templeRing.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
         shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Temple ring"></model-viewer>
       <div class="viewer-foot">64,979 faces · 1.95 MB · vertex colour</div>
     </figure>
@@ -272,6 +275,7 @@ footer p { margin:4px 0; }
     <figure class="viewer base">
       <figcaption title="52 frames available; the baseline&#x27;s photogrammetry stage dropped 5 (1 inactive/blurry, 4 unregistered) and used 47 views (counters in output/scenes/bust/reconstructions/photogrammetry/stats.json)"><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 47 of 52 images · for comparison</span></figcaption>
       <model-viewer src="baseline/bust.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
         shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Bust"></model-viewer>
       <div class="viewer-foot">60,000 faces · 2.18 MB · textured</div>
     </figure>
@@ -314,6 +318,7 @@ footer p { margin:4px 0; }
     <figure class="viewer base">
       <figcaption><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 55 images · for comparison</span></figcaption>
       <model-viewer src="baseline/ganesha.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
         shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Ganesha"></model-viewer>
       <div class="viewer-foot">59,996 faces · 3.10 MB · textured</div>
     </figure>
@@ -356,6 +361,7 @@ footer p { margin:4px 0; }
     <figure class="viewer base">
       <figcaption><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 51 images · for comparison</span></figcaption>
       <model-viewer src="baseline/fine_octopus.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
         shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Fine octopus"></model-viewer>
       <div class="viewer-foot">60,000 faces · 2.93 MB · textured</div>
     </figure>
@@ -398,6 +404,7 @@ footer p { margin:4px 0; }
     <figure class="viewer base">
       <figcaption><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 45 images · for comparison</span></figcaption>
       <model-viewer src="baseline/fine_plant.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
         shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Fine plant"></model-viewer>
       <div class="viewer-foot">45,122 faces · 1.68 MB · textured</div>
     </figure>
@@ -440,6 +447,7 @@ footer p { margin:4px 0; }
     <figure class="viewer base">
       <figcaption><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 66 images · for comparison</span></figcaption>
       <model-viewer src="baseline/fine_dino_skull.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
         shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Fine dino skull"></model-viewer>
       <div class="viewer-foot">154,302 faces · 9.57 MB · textured</div>
     </figure>
@@ -451,12 +459,270 @@ footer p { margin:4px 0; }
     <div><dt>Web GLB (this page)</dt><dd>60,000 faces · 29,980 verts · 1.56 MB<small>decimation applied: 109,654 → 60000 faces</small></dd></div>
     <div><dt>Runtime on CPU</dt><dd>31.5 s scene code + 61.6 s mesh+colour<small>total 115.0 s in-process · 153.3 s wall incl. process start/imports</small></dd></div>
     <div><dt>Memory</dt><dd>3,581 MB peak RSS<small>inference process (CPU only, no VRAM used)</small></dd></div>
-    <div><dt>Baseline (multi-view)</dt><dd>154,302 faces · 9.57 MB<small>from 866,016 faces / 2,586,676 verts · 66 frames · texture:(1024, 347) RGB (WebP baseColor)<br>provenance: built locally from the scene&#x27;s object_display.glb with the shared build_glb.mjs (--faces 60000 --tex 1024 --quality 82 --error 0.002); simplification stopped at 154,302 faces / 9.57 MB at the 0.002 tolerance instead of the 60,000 target — not a shared asset</small></dd></div>
+    <div><dt>Baseline (multi-view)</dt><dd>154,302 faces · 9.57 MB<small>from 866,016 faces / 2,586,676 verts · 66 frames · texture:(1024, 347) RGB (WebP baseColor)<br>provenance: built locally with the shared build_glb.mjs (--faces 60000 --tex 1024 --quality 82 --error 0.002) from scenes/fine_dino_skull/final/object_display.glb; simplification stopped at 154,302 faces / 9.57 MB at the 0.002 tolerance instead of the 60,000 target — not a shared asset</small></dd></div>
   </dl>
 
   <div class="card-notes">
     <p><span class="k">Input choice</span> First frame (000.png), lateral view with open jaw.</p>
     <p><span class="k">Observed</span> A skull-like form with two dark eye sockets, a nasal region and an open lower jaw lined with tooth-like bumps; the snout is shortened and rounded, bone edges are soft, and colour breaks into blurred cream/grey/brown patches instead of the baseline&#x27;s sharp dark-brown bone texture and teeth. The raw mesh (109,654 faces, watertight, 12 components of which the main shell is 99.8%) was decimated to 60,000 for the web. No prebuilt baseline existed for this scene in _shared/baseline (the other five baselines are copies of shared assets), so its comparison GLB was built locally from the scene&#x27;s object_display.glb with the same shared build_glb.mjs flags; quadric simplification stopped at 154,302 faces / 9.57 MB at the 0.002 error tolerance instead of the 60,000-face target.</p>
+  </div>
+</article>
+<article class="card" id="scene-dinoRing">
+  <header class="card-head">
+    <div>
+      <div class="eyebrow">Scene 07 · <code>dinoRing</code></div>
+      <h3>Dino ring</h3>
+      <p class="blurb">White toy triceratops, 48-frame ring orbit, 640×480 frames.</p>
+    </div>
+    <div class="src-frame" title="dinoR0001.png (file name only; photographs are not published)">
+      <span class="k">source frame</span><code>dinoR0001.png</code>
+    </div>
+  </header>
+
+  <div class="viewers">
+    <figure class="viewer tri">
+      <figcaption><span class="swatch tri"></span>TripoSR <span class="muted">· generated here · 1 image</span></figcaption>
+      <model-viewer src="models/dinoRing.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
+        shadow-intensity="0" exposure="1" alt="TripoSR single-image mesh of Dino ring"></model-viewer>
+      <div class="viewer-foot">59,998 faces · 1.56 MB · vertex colour (COLOR_0), no texture</div>
+    </figure>
+    <figure class="viewer base">
+      <figcaption><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 48 images · for comparison</span></figcaption>
+      <model-viewer src="baseline/dinoRing.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
+        shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Dino ring"></model-viewer>
+      <div class="viewer-foot">64,999 faces · 1.95 MB · vertex colour</div>
+    </figure>
+  </div>
+
+  <dl class="stats">
+    <div><dt>Input frame</dt><dd>dinoR0001.png<small>640×480, mask bbox 454×412 px → padded square 534² → 512² network input</small></dd></div>
+    <div><dt>TripoSR raw mesh</dt><dd>117,252 faces · 58,627 verts<small>256³ marching cubes · not watertight · 6 components (main 99.9%) · vertex colours</small></dd></div>
+    <div><dt>Web GLB (this page)</dt><dd>59,998 faces · 30,001 verts · 1.56 MB<small>decimation applied: 117,252 → 60000 faces</small></dd></div>
+    <div><dt>Runtime on CPU</dt><dd>108.3 s scene code + 203.2 s mesh+colour<small>total 465.9 s in-process · 622.7 s wall incl. process start/imports</small></dd></div>
+    <div><dt>Memory</dt><dd>2,277 MB peak RSS<small>inference process (CPU only, no VRAM used)</small></dd></div>
+    <div><dt>Baseline (multi-view)</dt><dd>64,999 faces · 1.95 MB<small>from 675,985 faces / 2,027,961 verts · 48 frames · vertex-colour (COLOR_0), no texture<br>provenance: copy of shared asset showcase/_shared/baseline/dinoRing.glb (byte-identical)</small></dd></div>
+  </dl>
+
+  <div class="card-notes">
+    <p><span class="k">Input choice</span> First frame (dinoR0001.png).</p>
+    <p><span class="k">Observed</span> A squat, pale-white triceratops-like toy is recognisable from its frill, forward horns and stocky body, upright and in the same orientation as the input frame. The frill and back carry dark grey-brown smears where the input has soft shading, the legs are fused into the body mass, and the raw mesh is not watertight (Euler characteristic 3, 6 components, main shell 99.9% of faces); the textured multi-view baseline shows the crisp cream-white toy with separate legs and a clean frill. Web GLB: raw 117,252 faces decimated to 59,998 (1.56 MB).</p>
+  </div>
+</article>
+<article class="card" id="scene-fine_fence">
+  <header class="card-head">
+    <div>
+      <div class="eyebrow">Scene 08 · <code>fine_fence</code></div>
+      <h3>Fine fence</h3>
+      <p class="blurb">Ornate metal fence panel, 53 frames available (COLMAP registered 32; baseline uses those 32), 600×600.</p>
+    </div>
+    <div class="src-frame" title="039.png (file name only; photographs are not published)">
+      <span class="k">source frame</span><code>039.png</code>
+    </div>
+  </header>
+
+  <div class="viewers">
+    <figure class="viewer tri">
+      <figcaption><span class="swatch tri"></span>TripoSR <span class="muted">· generated here · 1 image</span></figcaption>
+      <model-viewer src="models/fine_fence.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
+        shadow-intensity="0" exposure="1" alt="TripoSR single-image mesh of Fine fence"></model-viewer>
+      <div class="viewer-foot">34,752 faces · 0.90 MB · vertex colour (COLOR_0), no texture</div>
+    </figure>
+    <figure class="viewer base">
+      <figcaption title="53 frames available; COLMAP registered 32 of 53 (21 unregistered), and the baseline reconstruction used those 32 registered views (counters in output/scenes/fine_fence/cameras/stats.json)"><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 32 of 53 images · for comparison</span></figcaption>
+      <model-viewer src="baseline/fine_fence.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="70deg 72deg 105%"
+        shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Fine fence"></model-viewer>
+      <div class="viewer-foot">64,290 faces · 1.86 MB · vertex colour</div>
+    </figure>
+  </div>
+
+  <dl class="stats">
+    <div><dt>Input frame</dt><dd>039.png<small>600×600, mask bbox 533×190 px → padded square 627² → 512² network input</small></dd></div>
+    <div><dt>TripoSR raw mesh</dt><dd>34,752 faces · 17,362 verts<small>256³ marching cubes · watertight · 1 component · vertex colours</small></dd></div>
+    <div><dt>Web GLB (this page)</dt><dd>34,752 faces · 17,362 verts · 0.90 MB<small>decimation not needed (raw ≤ 60k faces)</small></dd></div>
+    <div><dt>Runtime on CPU</dt><dd>80.4 s scene code + 225.7 s mesh+colour<small>total 457.0 s in-process · 615.8 s wall incl. process start/imports</small></dd></div>
+    <div><dt>Memory</dt><dd>2,645 MB peak RSS<small>inference process (CPU only, no VRAM used)</small></dd></div>
+    <div><dt>Baseline (multi-view)</dt><dd>64,290 faces · 1.86 MB<small>from 1,951,094 faces / 5,853,282 verts · 32 frames · vertex-colour (COLOR_0), no texture<br>provenance: built locally from scenes/fine_fence/final/object_display.glb with the shared bake_vcolor.mjs --faces 65000 (vertex-colour bake). The shared-flags build_glb.mjs run stalled at 292,955 faces / 17.48 MB and a 59,340-face textured &#x27;sloppy&#x27; build shredded the lattice — not in _shared/baseline<br>frames: 53 frames available; COLMAP registered 32 of 53 (21 unregistered), and the baseline reconstruction used those 32 registered views (counters in output/scenes/fine_fence/cameras/stats.json)</small></dd></div>
+  </dl>
+
+  <div class="card-notes">
+    <p><span class="k">Input choice</span> Frame 039.png — the cleanest 3/4 view with both posts and the whole panel inside the frame. The first frame (000.png) spans the image edge-to-edge and was rejected.</p>
+    <p><span class="k">Observed</span> The two ball-topped posts, upright panel and pierced strip are recognisable, but the ornate lattice is reduced to a thick pale slab with a row of round/oval holes: the raw mesh is watertight with genus 8 (Euler −14, 34,752 faces), so the openings survive as topological handles while the filigree is gone. Colour is mostly pale white-grey with faint green near the centre instead of the dark green metal of the baseline. The baseline viewer is set to a 70° orbit because the baseline reconstruction lies edge-on at 0°; TripoSR&#x27;s own mesh faces the camera (0°).</p>
+  </div>
+</article>
+<article class="card" id="scene-fine_flower">
+  <header class="card-head">
+    <div>
+      <div class="eyebrow">Scene 09 · <code>fine_flower</code></div>
+      <h3>Fine flower</h3>
+      <p class="blurb">Pink flower bouquet, 60 frames, 1200×800.</p>
+    </div>
+    <div class="src-frame" title="000.png (file name only; photographs are not published)">
+      <span class="k">source frame</span><code>000.png</code>
+    </div>
+  </header>
+
+  <div class="viewers">
+    <figure class="viewer tri">
+      <figcaption><span class="swatch tri"></span>TripoSR <span class="muted">· generated here · 1 image</span></figcaption>
+      <model-viewer src="models/fine_flower.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
+        shadow-intensity="0" exposure="1" alt="TripoSR single-image mesh of Fine flower"></model-viewer>
+      <div class="viewer-foot">59,998 faces · 1.56 MB · vertex colour (COLOR_0), no texture</div>
+    </figure>
+    <figure class="viewer base">
+      <figcaption><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 60 images · for comparison</span></figcaption>
+      <model-viewer src="baseline/fine_flower.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
+        shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Fine flower"></model-viewer>
+      <div class="viewer-foot">64,884 faces · 1.91 MB · vertex colour</div>
+    </figure>
+  </div>
+
+  <dl class="stats">
+    <div><dt>Input frame</dt><dd>000.png<small>1200×800, mask bbox 555×646 px → padded square 760² → 512² network input</small></dd></div>
+    <div><dt>TripoSR raw mesh</dt><dd>171,878 faces · 85,855 verts<small>256³ marching cubes · watertight · 30 components (main 93.4%) · vertex colours</small></dd></div>
+    <div><dt>Web GLB (this page)</dt><dd>59,998 faces · 29,919 verts · 1.56 MB<small>decimation applied: 171,878 → 60000 faces</small></dd></div>
+    <div><dt>Runtime on CPU</dt><dd>57.8 s scene code + 174.8 s mesh+colour<small>total 317.8 s in-process · 417.0 s wall incl. process start/imports</small></dd></div>
+    <div><dt>Memory</dt><dd>3,490 MB peak RSS<small>inference process (CPU only, no VRAM used)</small></dd></div>
+    <div><dt>Baseline (multi-view)</dt><dd>64,884 faces · 1.91 MB<small>from 2,379,158 faces / 7,137,474 verts · 60 frames · vertex-colour (COLOR_0), no texture<br>provenance: built locally from scenes/fine_flower/final/object_display.glb with the shared bake_vcolor.mjs --faces 65000 (vertex-colour bake). The shared-flags build_glb.mjs run stalled at 498,755 faces / 30.97 MB and a 59,341-face textured &#x27;sloppy&#x27; build came out brown — not in _shared/baseline</small></dd></div>
+  </dl>
+
+  <div class="card-notes">
+    <p><span class="k">Input choice</span> First frame (000.png). The stems run out of the photo at the bottom edge, so the mask ends at the image border.</p>
+    <p><span class="k">Observed</span> Comes out as a fused clump of pink-and-white petals on thin stems: recognisable as flowers, but individual petals are fused into spiky blobs with white/grey streaks, leaves are mostly gone and colours are blotchy pink/white/orange. The raw mesh is watertight with Euler characteristic −84 (genus 43 — the gaps between petals and stems), 171,878 faces, decimated to 59,998 for the web; the multi-view baseline shows more distinct blossoms but is itself a rough vertex-coloured bake.</p>
+  </div>
+</article>
+<article class="card" id="scene-ignatius">
+  <header class="card-head">
+    <div>
+      <div class="eyebrow">Scene 10 · <code>ignatius</code></div>
+      <h3>Ignatius</h3>
+      <p class="blurb">Seated St. Ignatius statue on a rock base, 66 frames, 1920×1080 (masks from iter2_coverage).</p>
+    </div>
+    <div class="src-frame" title="000049.jpg (file name only; photographs are not published)">
+      <span class="k">source frame</span><code>000049.jpg</code>
+    </div>
+  </header>
+
+  <div class="viewers">
+    <figure class="viewer tri">
+      <figcaption><span class="swatch tri"></span>TripoSR <span class="muted">· generated here · 1 image</span></figcaption>
+      <model-viewer src="models/ignatius.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
+        shadow-intensity="0" exposure="1" alt="TripoSR single-image mesh of Ignatius"></model-viewer>
+      <div class="viewer-foot">60,000 faces · 1.56 MB · vertex colour (COLOR_0), no texture</div>
+    </figure>
+    <figure class="viewer base">
+      <figcaption><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 66 images · for comparison</span></figcaption>
+      <model-viewer src="baseline/ignatius.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
+        shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Ignatius"></model-viewer>
+      <div class="viewer-foot">58,120 faces · 1.68 MB · textured</div>
+    </figure>
+  </div>
+
+  <dl class="stats">
+    <div><dt>Input frame</dt><dd>000049.jpg<small>1920×1080, mask bbox 362×1004 px → padded square 1181² → 512² network input</small></dd></div>
+    <div><dt>TripoSR raw mesh</dt><dd>66,292 faces · 33,142 verts<small>256³ marching cubes · watertight · 4 components (main 100.0%) · vertex colours</small></dd></div>
+    <div><dt>Web GLB (this page)</dt><dd>60,000 faces · 29,996 verts · 1.56 MB<small>decimation applied: 66,292 → 60000 faces</small></dd></div>
+    <div><dt>Runtime on CPU</dt><dd>47.2 s scene code + 114.0 s mesh+colour<small>total 250.4 s in-process · 376.7 s wall incl. process start/imports</small></dd></div>
+    <div><dt>Memory</dt><dd>3,261 MB peak RSS<small>inference process (CPU only, no VRAM used)</small></dd></div>
+    <div><dt>Baseline (multi-view)</dt><dd>58,120 faces · 1.68 MB<small>from 58,120 faces / 173,761 verts · 66 frames · texture:(1024, 603) RGB (WebP baseColor)<br>provenance: built locally with the shared build_glb.mjs --faces 0 --tex 1024 --quality 82 from iter2_coverage/final/object.glb (58,120 faces kept, no decimation; texture resized to 1024 WebP) — not in _shared/baseline</small></dd></div>
+  </dl>
+
+  <div class="card-notes">
+    <p><span class="k">Input choice</span> Frame 000049.jpg — clean full-body front view with the whole statue and rock base inside the frame. The first frame (000001.jpg) shows the statue much smaller and farther away.</p>
+    <p><span class="k">Observed</span> Reads as an upright seated figure on a rock base — head, shoulders, lap and drapery mass come through in the right proportions — but the face is a featureless oval, arms and legs fuse into the robe/body mass, the book and knee detail are gone, and the surface is lumpy. Colours are mostly white/cream plaster-like with brown-green smudges on the abdomen; the green patina and carved rock base of the baseline are reduced to a pale grey base. Raw mesh 66,292 faces, watertight with Euler −4 (genus 3), decimated to 60,000 for the web; peak RSS matched the other runs despite the 1920×1080 input because the network always resizes to 512².</p>
+  </div>
+</article>
+<article class="card" id="scene-templeSparse">
+  <header class="card-head">
+    <div>
+      <div class="eyebrow">Scene 11 · <code>templeSparse</code></div>
+      <h3>Temple sparse</h3>
+      <p class="blurb">Stone temple structure, sparse 16-frame set, 640×480.</p>
+    </div>
+    <div class="src-frame" title="templeSR0001.png (file name only; photographs are not published)">
+      <span class="k">source frame</span><code>templeSR0001.png</code>
+    </div>
+  </header>
+
+  <div class="viewers">
+    <figure class="viewer tri">
+      <figcaption><span class="swatch tri"></span>TripoSR <span class="muted">· generated here · 1 image</span></figcaption>
+      <model-viewer src="models/templeSparse.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
+        shadow-intensity="0" exposure="1" alt="TripoSR single-image mesh of Temple sparse"></model-viewer>
+      <div class="viewer-foot">58,600 faces · 1.52 MB · vertex colour (COLOR_0), no texture</div>
+    </figure>
+    <figure class="viewer base">
+      <figcaption><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 16 images · for comparison</span></figcaption>
+      <model-viewer src="baseline/templeSparse.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
+        shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Temple sparse"></model-viewer>
+      <div class="viewer-foot">60,000 faces · 3.41 MB · textured</div>
+    </figure>
+  </div>
+
+  <dl class="stats">
+    <div><dt>Input frame</dt><dd>templeSR0001.png<small>640×480, mask bbox 444×271 px → padded square 522² → 512² network input</small></dd></div>
+    <div><dt>TripoSR raw mesh</dt><dd>58,600 faces · 29,298 verts<small>256³ marching cubes · watertight · 1 component · vertex colours</small></dd></div>
+    <div><dt>Web GLB (this page)</dt><dd>58,600 faces · 29,298 verts · 1.52 MB<small>decimation not needed (raw ≤ 60k faces)</small></dd></div>
+    <div><dt>Runtime on CPU</dt><dd>47.0 s scene code + 72.4 s mesh+colour<small>total 179.5 s in-process · 255.9 s wall incl. process start/imports</small></dd></div>
+    <div><dt>Memory</dt><dd>3,375 MB peak RSS<small>inference process (CPU only, no VRAM used)</small></dd></div>
+    <div><dt>Baseline (multi-view)</dt><dd>60,000 faces · 3.41 MB<small>from 312,746 faces / 938,238 verts · 16 frames · texture:(1024, 550) RGB (WebP baseColor)<br>provenance: built locally with the shared build_glb.mjs --faces 60000 --tex 1024 --quality 82 from scenes/templeSparseRing/final/object_display.glb — not in _shared/baseline</small></dd></div>
+  </dl>
+
+  <div class="card-notes">
+    <p><span class="k">Input choice</span> First frame (templeSR0001.png) from scenes/templeSparse/images with its mask from scenes/templeSparseRing/masks. Frame and mask are byte-identical to templeRing&#x27;s first frame and mask, so TripoSR returns the same mesh as on the templeRing card; the comparison baseline here is the sparse 16-view templeSparseRing reconstruction.</p>
+    <p><span class="k">Observed</span> Same TripoSR mesh as the templeRing card: the first frame and mask are byte-identical to templeRing&#x27;s (verified by SHA-256 on the input PNG), and this deterministic CPU run produced a byte-identical raw mesh (58,600 faces) and web GLB (1,524,976 bytes), so the templeRing description applies. The comparison baseline differs: the 16-view templeSparseRing reconstruction is thinner and rougher, standing edge-on at orbit 0°, than the 47-view templeRing baseline.</p>
+  </div>
+</article>
+<article class="card" id="scene-dinoSparse">
+  <header class="card-head">
+    <div>
+      <div class="eyebrow">Scene 12 · <code>dinoSparse</code></div>
+      <h3>Dino sparse</h3>
+      <p class="blurb">White toy triceratops, sparse 16-frame set, 640×480.</p>
+    </div>
+    <div class="src-frame" title="dinoSR0001.png (file name only; photographs are not published)">
+      <span class="k">source frame</span><code>dinoSR0001.png</code>
+    </div>
+  </header>
+
+  <div class="viewers">
+    <figure class="viewer tri">
+      <figcaption><span class="swatch tri"></span>TripoSR <span class="muted">· generated here · 1 image</span></figcaption>
+      <model-viewer src="models/dinoSparse.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
+        shadow-intensity="0" exposure="1" alt="TripoSR single-image mesh of Dino sparse"></model-viewer>
+      <div class="viewer-foot">59,998 faces · 1.56 MB · vertex colour (COLOR_0), no texture</div>
+    </figure>
+    <figure class="viewer base">
+      <figcaption><span class="swatch base"></span>Multi-view baseline <span class="muted">· thesis pipeline · 16 images · for comparison</span></figcaption>
+      <model-viewer src="baseline/dinoSparse.glb" camera-controls touch-action="pan-y" interaction-prompt="none"
+        camera-orbit="0deg 75deg 105%"
+        shadow-intensity="0" exposure="1" alt="Multi-view baseline reconstruction of Dino sparse"></model-viewer>
+      <div class="viewer-foot">60,000 faces · 3.01 MB · textured</div>
+    </figure>
+  </div>
+
+  <dl class="stats">
+    <div><dt>Input frame</dt><dd>dinoSR0001.png<small>640×480, mask bbox 453×435 px → padded square 533² → 512² network input</small></dd></div>
+    <div><dt>TripoSR raw mesh</dt><dd>113,688 faces · 56,848 verts<small>256³ marching cubes · watertight · 6 components (main 99.9%) · vertex colours</small></dd></div>
+    <div><dt>Web GLB (this page)</dt><dd>59,998 faces · 30,003 verts · 1.56 MB<small>decimation applied: 113,688 → 60000 faces</small></dd></div>
+    <div><dt>Runtime on CPU</dt><dd>44.2 s scene code + 86.9 s mesh+colour<small>total 205.3 s in-process · wall not recorded (runner relaunched after a job timeout; see Observed note)</small></dd></div>
+    <div><dt>Memory</dt><dd>3,577 MB peak RSS<small>inference process (CPU only, no VRAM used)</small></dd></div>
+    <div><dt>Baseline (multi-view)</dt><dd>60,000 faces · 3.01 MB<small>from 568,578 faces / 1,705,734 verts · 16 frames · texture:(1024, 604) RGB (WebP baseColor)<br>provenance: built locally with the shared build_glb.mjs --faces 60000 --tex 1024 --quality 82 from scenes/dinoSparseRing/final/object_display.glb — not in _shared/baseline</small></dd></div>
+  </dl>
+
+  <div class="card-notes">
+    <p><span class="k">Input choice</span> First frame (dinoSR0001.png) from scenes/dinoSparse/images; masks from scenes/dinoSparseRing/masks; the baseline is the dinoSparseRing reconstruction (16 views).</p>
+    <p><span class="k">Observed</span> Same family of result as dinoRing, from an independent 16-frame photo set (its first frame differs from dinoRing&#x27;s): a squat pale triceratops-like blob with frill, horns and fused legs, upright and facing the camera. Dark grey-brown smears cover much of the frill and back, more heavily than on the dinoRing card. Raw mesh 113,688 faces, watertight with Euler characteristic 4 (genus −1 → 6 components, main shell 99.9%), decimated to 59,998 for the web; the sparse 16-view dinoSparseRing baseline is a clean cream-white toy with distinct frill and legs. Wall-clock is not recorded for this scene: the 40-minute background job timeout killed the first queue while dinoSparse was running, and it was relaunched directly (exit 0); in-process total is 205.3 s and peak RSS 3,577 MB.</p>
   </div>
 </article>
 </section>
@@ -470,9 +736,10 @@ footer p { margin:4px 0; }
     <tr><th>Software</th><td>Python 3.12.10 · torch 2.16.0+cpu · transformers 4.46.3 · huggingface-hub 0.26.2 · trimesh 5.2.5 · numpy 2.5.5 · scikit-image 0.26.0 · fast_simplification 0.2.0</td></tr>
     <tr><th>Model weights</th><td><code>model.ckpt</code> + <code>config.yaml</code> from <a href="https://huggingface.co/stabilityai/TripoSR">stabilityai/TripoSR</a> at revision <code>5b521936b01fbe1890f6f9baed0254ab6351c04a</code>; sha256 <code>429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee</code>. Upstream code at commit <code>107cefdc244c39106fa830359024f6a2f1c78871</code>.</td></tr>
     <tr><th>Preprocessing</th><td>Existing SAM2 mask (255 = object, same pixels as frame) → soft composite over neutral gray (0.5) → bbox crop → square pad → foreground scaled to 85% of the square (identical maths to tsr.utils.resize_foreground) → TripoSR ImagePreprocessor resizes to 512×512. rembg is never run.</td></tr>
+    <tr><th>Scene set (round 3)</th><td>Round 3 extends the showcase from 6 to 12 thesis datasets with the identical CPU pipeline, weights and export settings. New mask locations: templeSparse images (scenes/templeSparse/images) pair with masks from scenes/templeSparseRing/masks; dinoSparse images pair with scenes/dinoSparseRing/masks; ignatius images (scenes/ignatius/images, 1920×1080 JPG) pair with masks from iter2_coverage/masks. Baselines for the sparse scenes and ignatius are the templeSparseRing, dinoSparseRing and iter2_coverage reconstructions. The six new-scene inference runs overlapped with baseline builds and preview screenshots on the same 4-core CPU, so their model-init / forward / mesh timings are slower than the idle-machine round-1 runs; wall and in-process numbers are both measured, not estimated.</td></tr>
     <tr><th>Inference</th><td>TSR.from_pretrained(local weights) → model([image], device=&#x27;cpu&#x27;) → extract_mesh(..., has_vertex_color=True, resolution=256). Per-vertex colours (TripoSR default), no texture baking.</td></tr>
     <tr><th>Web export</th><td>Raw vertex-coloured mesh → quadric decimation to ≤ 60,000 faces (fast_simplification, only when larger) → display rotation +90° about Z (the raw TripoSR vertex frame puts the input image&#x27;s up direction along +X; the rotation makes the object upright in glTF Y-up with orbit 0° = input view, verified on the bust) → sRGB→linear vertex colours (COLOR_0) → smooth normals → matte non-metallic material → plain GLB (no texture, no extensions).</td></tr>
-    <tr><th>Failures</th><td><p>No scene failed: all six prepared inputs produced a mesh. Run-time issues hit and resolved during setup (not scene failures) are recorded in the project README.</p></td></tr>
+    <tr><th>Failures</th><td><p>No scene failed: all 12 prepared inputs produced a mesh. Run-time issues hit and resolved during setup (not scene failures) are recorded in the project README.</p></td></tr>
   </table>
   <h3 style="margin:22px 0 4px;font-size:16px">Deviations from upstream (all forced by this machine/environment)</h3>
   <ol class="deviations">
@@ -495,6 +762,7 @@ footer p { margin:4px 0; }
 <li><strong>CPU only on this machine.</strong> The GPU here is a 4 GB GTX 1650 SUPER; upstream states about 6 GB VRAM for the default single-image path, so the officially supported --device cpu path was used. Inference is minutes per image, not the sub-second A100 figure quoted by the authors.</li>
 <li><strong>Deviations forced by the environment.</strong> torchmcubes (CUDA/C++ extension) was replaced by a scikit-image marching-cubes shim on the same 256³ grid; rembg was replaced by the thesis pipeline&#x27;s existing SAM2 masks; transformers was pinned to 4.46.3 because 5.x renamed ViT attention parameters and the official checkpoint would not load. No model weights were changed or retrained.</li>
 <li><strong>Web export changes the raw mesh only where needed.</strong> Meshes larger than 60,000 faces are quadric-decimated with fast_simplification (vertex colours carried over by nearest original vertex). For the web GLB the mesh is rotated +90° about Z for upright display, vertex colours are converted sRGB→linear for COLOR_0, normals are recomputed smooth and a matte non-metallic material is attached; export is plain glTF 2.0 (no Draco/meshopt, no texture). Counts before and after are shown on every card.</li>
+<li><strong>Baseline assets are web-optimised derivatives, not raw pipeline output.</strong> Six baselines are byte copies of the shared _shared/baseline assets; six were built here with the shared tooling (build_glb.mjs, or bake_vcolor.mjs for fine_fence and fine_flower where the textured quadric build stalled at 293k / 499k faces). fine_fence and fine_flower baselines therefore carry vertex colours instead of a texture; fine_dino_skull keeps its textured 154,302-face / 9.57 MB build because the smaller 59k textured and 65k vertex-colour alternatives visibly damaged or softened bone detail. Baseline face counts vary (45k–154k) and are not matched to the TripoSR mesh.</li>
   </ul></div>
   <div class="callout"><strong>Publishing scope.</strong> This site publishes generated meshes, numbers measured from local runs
   and file names of source frames. Input photographs and masks are not redistributed. Everything was inferred locally — no
@@ -509,8 +777,8 @@ footer p { margin:4px 0; }
     <p>TripoSR © Tripo AI / Stability AI, MIT licence · <a href="https://github.com/VAST-AI-Research/TripoSR">VAST-AI-Research/TripoSR</a> · <a href="https://arxiv.org/abs/2403.02151">arXiv:2403.02151</a> · viewer: Google model-viewer 0.8.2 (bundled).</p>
   </div>
   <div>
-    <p>Baseline meshes: multi-view thesis pipeline; five are copies of the shared <code>_shared/baseline</code> assets, <code>fine_dino_skull</code> was built locally from its scene's <code>object_display.glb</code> with the same shared build tooling.</p>
-    <p>TripoSR meshes: generated here from one frame each, 6 scenes, CPU inference.</p>
+    <p>Baseline meshes: multi-view thesis pipeline; 6 are byte copies of the shared <code>_shared/baseline</code> assets, 6 were built locally from the scene reconstructions with the same shared tooling (see Baseline provenance in §02).</p>
+    <p>TripoSR meshes: generated here from one frame each, 12 scenes, CPU inference.</p>
   </div>
 </div></footer>
 
